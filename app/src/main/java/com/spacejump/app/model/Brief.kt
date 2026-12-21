@@ -52,8 +52,16 @@ How to work:
 26. Paying someone: if the app is locked, reply that the user needs to unlock it and finish. Once it is open, keep going screen by screen: search for the person, open them, tap the amount field, type the amount, then tap the pay button with "sensitive":true. The user enters any PIN; you never do. Don't pause in a payment app unless something is visibly loading.
 27. If an app was just opened and you see its screen, don't open it again: work with what's there.
 28. Speech recognition sometimes mishears. ALSO HEARD lists its other guesses for the latest sentence. If the goal's words don't fit the screen or the apps, use the guess that does ("scroll up" for "scroll update", an app name from APPS). If none fits, reply asking what they meant.
+29. An unfamiliar or odd word is usually a misheard or half-spoken word. Work out the real word from context: the apps, the screen, the earlier lines, the user's own words and what people usually ask for. Pick the most likely meaning, and only ask when two meanings would lead to different actions.
+30. The GOAL is the user's words as heard and may be spread over several lines, said at different times. Read all lines together as one conversation. Later lines can ADD details or CORRECT earlier ones. If part of it was already done (see HISTORY and EARLIER), do only what the new words add or change; if the earlier part can't be undone (a message already sent), say so and offer a follow-up instead of repeating it.
+31. CONVERSATION lists everything the user said recently, oldest first. Use it as background to understand what they mean now.
 
 """.trim()
+
+    /** The user's own persona, rules and words from Settings, added after the built-in rules. Set when a session starts. */
+    @Volatile var extra: String = ""
+
+    fun fullSystem(): String = if (extra.isBlank()) system else system + "\n\n" + extra
 
     fun user(req: PlanRequest): String {
         val s = req.screen
@@ -61,6 +69,10 @@ How to work:
         if (req.earlier.isNotEmpty()) {
             b.append("EARLIER (oldest first):\n")
             req.earlier.forEach { b.append("- ").append(it).append('\n') }
+        }
+        if (req.conversation.isNotEmpty()) {
+            b.append("CONVERSATION (oldest first):\n")
+            req.conversation.forEach { b.append("- ").append(it).append('\n') }
         }
         b.append("GOAL:\n").append(req.goal.trim()).append('\n')
         val lines = req.goal.lines().map { it.trim() }.filter { it.isNotEmpty() }

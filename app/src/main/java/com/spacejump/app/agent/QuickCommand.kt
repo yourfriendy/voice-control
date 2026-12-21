@@ -1,7 +1,7 @@
 package com.spacejump.app.agent
 
 enum class QuickCommand {
-    STOP, HOME, BACK, SCROLL_DOWN, SCROLL_UP, CLOSE_ALL, CLOSE_APP, WAIT, RESUME, NO, QUIET, TALK;
+    STOP, HOME, BACK, SCROLL_DOWN, SCROLL_UP, CLOSE_ALL, CLOSE_APP, WAIT, RESUME, NO, QUIET, TALK, STOP_SESSION, CLEAR, REPEAT;
 
     companion object {
         private val fillers = setOf("please", "hey", "ok", "okay", "now", "just", "um", "uh", "spacejump", "bro")
@@ -31,6 +31,17 @@ enum class QuickCommand {
                 "talk to me", "speak", "speak up", "talk", "start talking", "unmute", "talk back", "speak to me",
                 "voice on",
             ),
+            STOP_SESSION to setOf(
+                "shut down", "shutdown", "go to sleep", "goodbye", "good bye", "bye", "bye bye", "good night", "turn off",
+                "i m done", "i am done", "that s all", "that is all", "end", "quit listening",
+            ),
+            CLEAR to setOf(
+                "forget that", "forget it", "forget everything", "start over", "start again", "new topic", "new task",
+                "reset", "clear context", "clear the context", "fresh start",
+            ),
+            REPEAT to setOf(
+                "say that again", "repeat that", "repeat", "say again", "what did you say", "come again", "pardon", "say it again",
+            ),
             RESUME to setOf("go on", "carry on", "continue", "keep going", "go ahead", "resume"),
             NO to setOf("no", "no no", "not that", "not this", "wrong", "that's wrong", "that s wrong", "that is wrong", "nope"),
         )
@@ -39,6 +50,10 @@ enum class QuickCommand {
             val kept = Words.of(utterance).filter { it !in fillers }
             val collapsed = kept.filterIndexed { i, w -> i == 0 || kept[i - 1] != w }.joinToString(" ")
             if (collapsed.isEmpty()) return null
+            val ws = collapsed.split(' ').toSet()
+            val enders = setOf("stop", "end", "quit", "exit", "terminate", "kill", "disable", "close", "turn", "shut")
+            val selves = setOf("yourself", "session", "listening", "assistant", "voice", "control")
+            if (ws.any { it in enders } && ws.any { it in selves } && ws.size <= 5) return STOP_SESSION
             return phrases.entries.firstOrNull { collapsed in it.value }?.key
         }
     }

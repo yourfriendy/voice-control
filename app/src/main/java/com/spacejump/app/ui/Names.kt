@@ -3,6 +3,8 @@ package com.spacejump.app.ui
 import com.spacejump.app.model.Models
 
 object Names {
+    fun seconds(s: Int) = if (s < 60) "$s seconds" else if (s < 3600) "${s / 60} minutes" else "${s / 3600} hour"
+
     private val models = linkedMapOf(
         Models.DEEPSEEK_FLASH to "DeepSeek V4.1 Flash",
         Models.GPT_TERRA to "GPT-6.1 Terra",

@@ -38,6 +38,10 @@ class Pilot(
     private val clock: () -> Long = { SystemClock.elapsedRealtime() },
     /** Says something out loud: answers and short notes on what it's doing. */
     private val speak: (String) -> Unit = {},
+    /** How long later words still join the task that just ran. */
+    private val amendWindowMs: Long = AMEND_WINDOW_MS,
+    /** The user asked SpaceJump to stop listening altogether. */
+    private val onEndSession: () -> Unit = {},
 ) {
     companion object {
         const val MAX_ROUNDS = 20
@@ -126,6 +130,14 @@ class Pilot(
     private class HandBack(message: String) : Exception(message)
 
     private var mission: Mission? = null
+
+    /** What the user said recently, with when, so every later request can use the whole conversation. */
+    private val said = ArrayDeque<Pair<Long, String>>()
+
+    private fun conversation(): List<String> {
+        val cutoff = now() - maxOf(amendWindowMs, 600_000L)
+        return said.filter { it.first >= cutoff }.map { it.second }.takeLast(12)
+    }
     private var live: Mission? = null
     private var job: Job? = null
     private var runToken = 0
@@ -247,6 +259,8 @@ class Pilot(
     }
 
     private fun heardLine(text: String) {
+        said.addLast(now() to text)
+        while (said.size > 40) said.removeFirst()
         log("Heard: $text")
         onStep("Heard", text)
     }
@@ -365,7 +379,7 @@ class Pilot(
 
     private fun begin(heard: String, final: Boolean): Mission {
         val current = mission
-        val window = if (current?.waitingFix == true) FIX_WINDOW_MS else AMEND_WINDOW_MS
+        val window = if (current?.waitingFix == true) FIX_WINDOW_MS else amendWindowMs
         val recentlyEnded = current?.endedAt?.let { now() - it < window } == true
         val idle = running == null
         val target = if (current != null && !current.cancelled && (running != null || recentlyEnded)) {
@@ -444,6 +458,27 @@ class Pilot(
         when (command) {
             QuickCommand.STOP -> {
                 halt("Stopped")
+                return
+            }
+            QuickCommand.STOP_SESSION -> {
+                log("Command: $heard")
+                mission?.cancelled = true
+                onEndSession()
+                return
+            }
+            QuickCommand.CLEAR -> {
+                said.clear()
+                mission = null
+                halt("Forgot that, starting fresh")
+                return
+            }
+            QuickCommand.REPEAT -> {
+                log("Command: $heard")
+                val again = lastSaid
+                if (again.isNotEmpty()) {
+                    lastSaid = ""
+                    say(again)
+                }
                 return
             }
             QuickCommand.QUIET -> {
@@ -823,6 +858,7 @@ class Pilot(
             goal = m.goal(), speaking = speaking, history = m.history.toList(), screen = screen,
             apps = appsFor(m), earlier = m.before, askOnly = m.askOnly,
             plan = m.plan, beenHere = beenHere, allApps = allAppsIfAsked(m), alsoHeard = m.alsoHeard,
+            conversation = conversation(),
         )
         var end = RoundEnd.LOOK_AGAIN
         var touched = false

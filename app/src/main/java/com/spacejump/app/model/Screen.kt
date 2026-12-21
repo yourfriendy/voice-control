@@ -82,4 +82,6 @@ data class PlanRequest(
     val allApps: List<String> = emptyList(),
     /** The speech recognizer's other guesses for the latest sentence. */
     val alsoHeard: List<String> = emptyList(),
+    /** Everything the user said recently, oldest first. */
+    val conversation: List<String> = emptyList(),
 )

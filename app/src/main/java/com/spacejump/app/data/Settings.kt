@@ -80,4 +80,24 @@ class AppSettings(context: Context) {
 
     fun dictionaryWords(): List<String> =
         dictionary.split('\n', ',').map { it.trim() }.filter { it.length in 2..60 }.distinct().take(200)
+
+    /** Who SpaceJump should be: tone, name, how it talks. */
+    var persona: String
+        get() = prefs.getString("persona", "") ?: ""
+        set(value) = prefs.edit().putString("persona", value.trim()).apply()
+
+    /** The user's own standing rules and instructions for the assistant. */
+    var rules: String
+        get() = prefs.getString("rules", "") ?: ""
+        set(value) = prefs.edit().putString("rules", value.trim()).apply()
+
+    /** Send the AI exactly what was heard, slips and all, so it works out what was meant. */
+    var rawWords: Boolean
+        get() = prefs.getBoolean("raw_words", true)
+        set(value) = prefs.edit().putBoolean("raw_words", value).apply()
+
+    /** How long later words still join the earlier request, in seconds. */
+    var contextSeconds: Int
+        get() = prefs.getInt("context_seconds", 120)
+        set(value) = prefs.edit().putInt("context_seconds", value).apply()
 }

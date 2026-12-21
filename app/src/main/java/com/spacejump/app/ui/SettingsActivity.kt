@@ -86,6 +86,12 @@ class SettingsActivity : AppCompatActivity() {
         modelRows.addView(row("Backup", Names.model(settings.fallbackModel)) { pickModel(main = false) })
         val words = settings.dictionaryWords()
         modelRows.addView(row("My words", if (words.isEmpty()) "Add names it mishears" else "${words.size} saved") { editWords() })
+        modelRows.addView(row("Persona & rules", if (settings.persona.isBlank() && settings.rules.isBlank()) "Tell it who to be" else "Set") { editRules() })
+        modelRows.addView(row("Raw words", if (settings.rawWords) "On: AI gets what you said, slips and all" else "Off: cleaned up first") {
+            settings.rawWords = !settings.rawWords
+            render()
+        })
+        modelRows.addView(row("Remember context", Names.seconds(settings.contextSeconds)) { pickContext() })
         modelRows.addView(row("Speech language", Names.language(settings.language)) { pickLanguage() })
 
         helpRows.removeAllViews()
@@ -165,6 +171,47 @@ class SettingsActivity : AppCompatActivity() {
                 render()
             }
             .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun editRules() {
+        val persona = input("Persona, e.g. calm, short answers, call me Boss", password = false).apply {
+            isSingleLine = false; minLines = 2
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            setText(settings.persona)
+        }
+        val rules = input("Rules, one per line, e.g. always ask before sending", password = false).apply {
+            isSingleLine = false; minLines = 4
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            setText(settings.rules)
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(persona)
+            addView(rules)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Persona & rules")
+            .setMessage("The AI reads these before every task. Safety rules (no passwords, no PINs) always win.")
+            .setView(padded(box))
+            .setPositiveButton("Save") { _, _ ->
+                settings.persona = persona.text.toString()
+                settings.rules = rules.text.toString()
+                render()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun pickContext() {
+        val options = listOf(30, 120, 600, 3600)
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Remember context")
+            .setMessage("Words you say within this time after a task join that task, so you can add details later.")
+            .setItems(options.map { Names.seconds(it) }.toTypedArray()) { _, i ->
+                settings.contextSeconds = options[i]
+                render()
+            }
             .show()
     }
 

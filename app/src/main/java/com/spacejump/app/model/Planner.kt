@@ -79,7 +79,7 @@ class OpenRouterPlanner(private val modelId: String, private val apiKey: String)
             .put("reasoning", JSONObject().put("effort", "low").put("exclude", true))
             .put(
                 "messages", JSONArray()
-                    .put(JSONObject().put("role", "system").put("content", Brief.system))
+                    .put(JSONObject().put("role", "system").put("content", Brief.fullSystem()))
                     .put(JSONObject().put("role", "user").put("content", content))
             )
 
