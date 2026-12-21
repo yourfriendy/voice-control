@@ -42,8 +42,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var timeline: LinearLayout
     private lateinit var timelineEmpty: View
     private lateinit var talk: TextView
-    private lateinit var haloOuter: View
-    private lateinit var haloInner: View
+    private lateinit var orb: OrbView
+    private lateinit var typeInput: android.widget.EditText
     private lateinit var modelsLine: TextView
 
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
@@ -66,13 +66,24 @@ class MainActivity : AppCompatActivity() {
         timeline = findViewById(R.id.timeline)
         timelineEmpty = findViewById(R.id.timeline_empty)
         talk = findViewById(R.id.talk)
-        haloOuter = findViewById(R.id.halo_outer)
-        haloInner = findViewById(R.id.halo_inner)
+        orb = findViewById(R.id.orb)
+        typeInput = findViewById(R.id.type_input)
         modelsLine = findViewById(R.id.models_line)
 
         findViewById<ImageButton>(R.id.settings).setOnClickListener { openSettings() }
-        setupCard.setOnClickListener { openSettings() }
+        setupCard.setOnClickListener { startActivity(Intent(this, GuideActivity::class.java)) }
+        findViewById<ImageButton>(R.id.guide).setOnClickListener { startActivity(Intent(this, GuideActivity::class.java)) }
         talk.setOnClickListener { onTalk() }
+        talk.setOnTouchListener { v, e ->
+            when (e.action) {
+                android.view.MotionEvent.ACTION_DOWN -> v.animate().scaleX(0.92f).scaleY(0.92f).setDuration(120).start()
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> v.animate().scaleX(1f).scaleY(1f).setDuration(220).start()
+            }
+            false
+        }
+        findViewById<View>(R.id.type_send).setOnClickListener { sendTyped() }
+        typeInput.setOnEditorActionListener { _, _, _ -> sendTyped(); true }
+        revealIn(findViewById(R.id.content))
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -83,6 +94,14 @@ class MainActivity : AppCompatActivity() {
                         statusLabel.text = if (s.countdown != null) "${s.label} in ${s.countdown}" else s.label
                         statusDetail.text = s.detail
                         statusDetail.visibility = if (s.detail.isEmpty()) View.GONE else View.VISIBLE
+                        if (SessionBus.running.value) orb.state = when (s.phase) {
+                            Phase.LISTENING -> OrbView.State.LISTENING
+                            Phase.THINKING -> OrbView.State.THINKING
+                            Phase.ACTING, Phase.CONFIRMING -> OrbView.State.ACTING
+                            Phase.DONE -> OrbView.State.DONE
+                            Phase.ERROR -> OrbView.State.ERROR
+                            else -> OrbView.State.LISTENING
+                        }
                         statusLabel.setTextColor(
                             ContextCompat.getColor(
                                 this@MainActivity,
@@ -109,6 +128,25 @@ class MainActivity : AppCompatActivity() {
             com.spacejump.app.update.Updater.check(this)
         }
         refresh()
+    }
+
+    private fun sendTyped() {
+        val text = typeInput.text.toString().trim()
+        if (text.isEmpty()) return
+        typeInput.setText("")
+        SpaceJumpService.instance?.typeCommand(text)
+    }
+
+    /** Fades and lifts each section in, one after another. */
+    private fun revealIn(content: View) {
+        val group = content as? LinearLayout ?: return
+        for (i in 0 until group.childCount) {
+            val child = group.getChildAt(i)
+            child.alpha = 0f
+            child.translationY = dp(22).toFloat()
+            child.animate().alpha(1f).translationY(0f).setStartDelay(80L + i * 90L).setDuration(520)
+                .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
+        }
     }
 
     private fun openSettings() = startActivity(Intent(this, SettingsActivity::class.java))
@@ -152,8 +190,7 @@ class MainActivity : AppCompatActivity() {
         idleGroup.visibility = if (running) View.GONE else View.VISIBLE
         liveGroup.visibility = if (running) View.VISIBLE else View.GONE
         tipsGroup.visibility = if (running) View.GONE else View.VISIBLE
-        haloOuter.visibility = if (running) View.INVISIBLE else View.VISIBLE
-        haloInner.visibility = if (running) View.INVISIBLE else View.VISIBLE
+        if (!running) orb.state = OrbView.State.IDLE else if (orb.state == OrbView.State.IDLE) orb.state = OrbView.State.LISTENING
 
         talk.text = if (running) "Stop" else "Talk"
         talk.setBackgroundResource(if (running) R.drawable.bg_talk_stop else R.drawable.bg_talk)

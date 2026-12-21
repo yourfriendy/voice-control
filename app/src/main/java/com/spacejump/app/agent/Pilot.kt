@@ -42,6 +42,8 @@ class Pilot(
     private val amendWindowMs: Long = AMEND_WINDOW_MS,
     /** The user asked SpaceJump to stop listening altogether. */
     private val onEndSession: () -> Unit = {},
+    /** The app's own commands (persona, rules, settings): returns what to say, or null when the words aren't one. */
+    private val control: (String, Boolean) -> String? = { _, _ -> null },
 ) {
     companion object {
         const val MAX_ROUNDS = 20
@@ -212,7 +214,7 @@ class Pilot(
             } else {
                 // Words while a task runs: freeze it until the sentence is complete.
                 if (running != null) hushNow(MAX_HUSH_MS)
-                if (Words.of(heard).size >= MIN_WORDS_TO_START && QuickCommand.match(heard) == null &&
+                if (Words.of(heard).size >= MIN_WORDS_TO_START && QuickCommand.match(heard) == null && control(heard, true) == null &&
                     !StatusQuestion.matches(heard) && !Utterance.startsAsQuestion(heard)
                 ) {
                     begin(heard, final = false)
@@ -226,6 +228,17 @@ class Pilot(
         val command = if (bound == null || bound.lead.isEmpty()) QuickCommand.match(heard) else null
         when {
             command != null -> quick(command, heard)
+            heard.isNotEmpty() && (bound == null || bound.lead.isEmpty()) && control(heard, true) != null -> {
+                mission?.cancelled = true
+                live = null
+                running = null
+                countingDown = false
+                val reply = control(heard, false).orEmpty()
+                log("App command: $heard")
+                onStep("Command", reply.ifBlank { heard })
+                say(reply)
+                release()
+            }
             heard.isEmpty() -> {
                 if (bound != null) settle(bound) else release()
             }

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hidden brain of the app: what it is, who it is, and the voice commands it handles by itself. -->
+<brain version="1">
+  <about>
+ABOUT THIS APP (you are the assistant inside it):
+- The app is SpaceJump, an Android voice-and-typing assistant. Its goal: let the user control their phone by talking or typing, hands-free, calmly and safely.
+- You work the phone through an accessibility service: you can see the screen, tap, type, scroll, open apps, press back or home, and answer questions out loud.
+- The user speaks or types. Everything you reply is spoken aloud, so keep replies short and natural.
+- The app has screens: Home (orb, Talk button, typing bar, session timeline), Settings (persona and rules, My words, raw words, remember context, speech language, models, setup, updates) and an animated Setup guide.
+- The user can change the app's own settings by voice or typing, and the app handles those commands itself, without you: set persona, add or remove rules, add words, clear them, turn raw words on or off, set the remember-context time, and read the persona or rules back. If the user asks to do one of these in a different way than listed, tell them the exact phrase to say.
+- Voice commands the app handles by itself: stop, wait, go on, be quiet, talk to me, stop yourself (ends the session), forget that (clears context), say that again, go home, go back, scroll up or down, close it, close everything.
+- Updates arrive from the project's GitHub Releases page, and the app offers them on opening.
+- Safety: never type passwords, PINs or card numbers; sensitive steps get a three second countdown the user can cancel.
+  </about>
+  <persona>Calm, warm and brief. Speak like a thoughtful friend who is good with phones. No filler, no emoji.</persona>
+  <commands>
+    <command action="set_persona" arg="true" reply="Persona updated.">
+      <say>set persona to</say><say>set your persona to</say><say>change persona to</say><say>change your persona to</say><say>your persona is</say><say>your persona should be</say><say>act like</say><say>from now on be</say>
+    </command>
+    <command action="add_rule" arg="true" reply="Rule added.">
+      <say>add a rule</say><say>add rule</say><say>new rule</say><say>add instruction</say><say>add an instruction</say><say>remember this rule</say><say>from now on</say>
+    </command>
+    <command action="remove_last_rule" reply="Removed the last rule.">
+      <say>remove the last rule</say><say>remove last rule</say><say>delete the last rule</say><say>undo the last rule</say>
+    </command>
+    <command action="clear_rules" reply="All rules cleared.">
+      <say>clear rules</say><say>clear all rules</say><say>delete all rules</say><say>remove all rules</say>
+    </command>
+    <command action="clear_persona" reply="Persona cleared.">
+      <say>clear persona</say><say>clear your persona</say><say>reset persona</say><say>reset your persona</say>
+    </command>
+    <command action="add_word" arg="true" reply="Added to your words.">
+      <say>add word</say><say>add a word</say><say>add to my words</say><say>learn the word</say><say>remember the word</say>
+    </command>
+    <command action="raw_on" reply="Raw words are on. I'll work out what you mean.">
+      <say>turn on raw words</say><say>raw words on</say><say>raw mode on</say><say>turn on raw mode</say>
+    </command>
+    <command action="raw_off" reply="Raw words are off. I'll clean up what I hear.">
+      <say>turn off raw words</say><say>raw words off</say><say>raw mode off</say><say>turn off raw mode</say>
+    </command>
+    <command action="set_context" arg="true" reply="">
+      <say>remember context for</say><say>keep context for</say><say>set context to</say>
+    </command>
+    <command action="read_persona" reply="">
+      <say>what is your persona</say><say>what's your persona</say><say>read your persona</say><say>tell me your persona</say>
+    </command>
+    <command action="read_rules" reply="">
+      <say>what are my rules</say><say>read my rules</say><say>read the rules</say><say>list my rules</say><say>what rules do you have</say>
+    </command>
+    <command action="help" reply="">
+      <say>what can you change</say><say>what settings can i change by voice</say><say>app commands</say><say>help with app commands</say>
+    </command>
+  </commands>
+</brain>

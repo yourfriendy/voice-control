@@ -28,7 +28,7 @@ class StatusOverlay(
 ) {
     private val wm = context.getSystemService(WindowManager::class.java)
     private var root: LinearLayout? = null
-    private lateinit var icon: ImageView
+    private lateinit var icon: OrbView
     private lateinit var label: TextView
     private lateinit var detail: TextView
     private lateinit var heard: TextView
@@ -47,11 +47,7 @@ class StatusOverlay(
 
     fun show() {
         if (root != null) return
-        icon = ImageView(context).apply {
-            setImageResource(R.drawable.ic_voice)
-            background = shape("#B6F24A", null, 0, oval = true)
-            setPadding(dp(7), dp(7), dp(7), dp(7))
-        }
+        icon = OrbView(context)
         label = text(15f, "#F2F3FA", bold = true)
         detail = text(12f, "#8A8DAA", bold = false)
         heard = text(12f, "#A3A7C2", bold = false)
@@ -72,7 +68,7 @@ class StatusOverlay(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12), dp(10), dp(12), dp(10))
-            addView(icon, LinearLayout.LayoutParams(dp(32), dp(32)))
+            addView(icon, LinearLayout.LayoutParams(dp(46), dp(46)))
             addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginStart = dp(12)
                 marginEnd = dp(10)
@@ -93,13 +89,21 @@ class StatusOverlay(
         }
         wm.addView(pill, params)
         root = pill
+        pill.alpha = 0f
+        pill.translationY = -dp(36).toFloat()
+        pill.scaleX = 0.94f
+        pill.animate().alpha(1f).translationY(0f).scaleX(1f).setDuration(520)
+            .setInterpolator(android.view.animation.OvershootInterpolator(0.9f)).start()
         update(AgentStatus.listening)
         updateHeard("")
     }
 
     fun hide() {
-        root?.let { wm.removeView(it) }
+        val view = root ?: return
         root = null
+        view.animate().alpha(0f).translationY(-dp(24).toFloat()).setDuration(260).withEndAction {
+            try { wm.removeView(view) } catch (e: Exception) { /* already gone */ }
+        }.start()
     }
 
     fun update(status: AgentStatus) {
@@ -115,8 +119,19 @@ class StatusOverlay(
             button.setTextColor(color("#1E1A10"))
             button.background = shape("#FFD54F", null, 18)
         } else {
-            pill.background = shape("#F214162B", "#25284A", 30)
+            pill.background = shape("#EC0E1030", "#33FFFFFF", 32)
             icon.visibility = View.VISIBLE
+            icon.state = when (status.phase) {
+                Phase.THINKING -> OrbView.State.THINKING
+                Phase.ACTING -> OrbView.State.ACTING
+                Phase.DONE -> OrbView.State.DONE
+                Phase.ERROR -> OrbView.State.ERROR
+                else -> OrbView.State.LISTENING
+            }
+            if (label.text != status.label) {
+                label.alpha = 0f
+                label.animate().alpha(1f).setDuration(260).start()
+            }
             label.text = status.label
             label.setTextColor(
                 color(
@@ -130,7 +145,7 @@ class StatusOverlay(
             detail.setTextColor(color("#8A8DAA"))
             button.text = "Stop"
             button.setTextColor(color("#FF8A8A"))
-            button.background = shape("#2A1620", null, 18)
+            button.background = shape("#33FF8A8A", null, 18)
         }
         detail.text = status.detail
         detail.visibility = if (status.detail.isEmpty()) View.GONE else View.VISIBLE
@@ -140,6 +155,7 @@ class StatusOverlay(
     fun updateHeard(text: String) {
         if (root == null) return
         heard.text = if (text.isEmpty()) "" else "\u201C$text\u201D"
+        if (text.isNotEmpty()) { heard.alpha = 0f; heard.animate().alpha(1f).setDuration(220).start() }
         heard.visibility = if (text.isEmpty() || confirming) View.GONE else View.VISIBLE
     }
 

@@ -17,6 +17,7 @@ import com.spacejump.app.R
 import com.spacejump.app.agent.Pilot
 import com.spacejump.app.agent.AgentStatus
 import com.spacejump.app.agent.AppMatch
+import com.spacejump.app.agent.AppBrain
 import com.spacejump.app.agent.Hearing
 import com.spacejump.app.data.AppSettings
 import com.spacejump.app.data.SecretStore
@@ -106,13 +107,8 @@ class SpaceJumpService : AccessibilityService() {
         val backupId = settings.fallbackModel
         val backup = if (backupId.isBlank() || backupId == settings.primaryModel) null else OpenRouterPlanner(backupId, key)
 
-        Brief.extra = buildString {
-            if (settings.persona.isNotBlank()) append("PERSONA (how to talk and who to be):\n").append(settings.persona).append("\n\n")
-            if (settings.rules.isNotBlank()) append("THE USER'S OWN RULES (follow them, unless they conflict with rules 14 and 15 above):\n").append(settings.rules).append("\n\n")
-            val words = settings.dictionaryWords()
-            if (words.isNotEmpty()) append("THE USER'S WORDS (names and terms they use, spelled right; use them to work out what odd words mean): ").append(words.joinToString(", ")).append("\n\n")
-            if (settings.rawWords) append("The GOAL is a raw transcript: it can contain fillers, repeats, cut-off words and wrong letters. Don't take odd words literally; infer what the user meant from context.")
-        }.trim()
+        val brain = AppBrain(this)
+        Brief.extra = brain.prompt()
         startForegroundNotice()
         keepAwake()
 
@@ -141,6 +137,10 @@ class SpaceJumpService : AccessibilityService() {
             onStep = { what, detail -> SessionBus.step(what, detail) },
             speak = { text -> voice.say(text) },
             amendWindowMs = settings.contextSeconds * 1000L,
+            control = { text, dry ->
+                if (dry) (if (brain.matches(text)) "" else null)
+                else brain.handle(text)?.also { Brief.extra = brain.prompt() }
+            },
             onEndSession = { android.os.Handler(mainLooper).post { SessionBus.add("Stopped by your voice command"); stopSession() } },
         )
         pilot = agent
@@ -269,6 +269,14 @@ class SpaceJumpService : AccessibilityService() {
     private fun keepAwake() {
         val power = getSystemService(android.os.PowerManager::class.java) ?: return
         wakeLock = power.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "spacejump:listening").also { it.acquire() }
+    }
+
+    /** Runs a typed command exactly as if it had been spoken. */
+    fun typeCommand(text: String) {
+        val agent = pilot ?: return
+        SessionBus.heard.value = text
+        overlay?.updateHeard(text)
+        agent.onHeard(text, final = true)
     }
 
     fun stopSession() {

@@ -1,5 +1,5 @@
 <resources>
-    <color name="bg">#0B0C1A</color>
+    <color name="bg">#070816</color>
     <color name="surface">#14162B</color>
     <color name="surface_line">#25284A</color>
     <color name="text_primary">#F2F3FA</color>
@@ -14,5 +14,9 @@
     <color name="amber_bg">#1E1A10</color>
     <color name="amber_line">#4A3D12</color>
     <color name="error">#FF8A8A</color>
-    <color name="ic_launcher_background">#0B0C1A</color>
+    <color name="ic_launcher_background">#070816</color>
+    <color name="violet">#8B7CFF</color>
+    <color name="aqua">#4DE1D2</color>
+    <color name="glass">#12FFFFFF</color>
+    <color name="glass_line">#24FFFFFF</color>
 </resources>

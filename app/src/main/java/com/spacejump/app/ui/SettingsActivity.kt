@@ -58,6 +58,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun render() {
         setupRows.removeAllViews()
+        setupRows.addView(row("Setup guide", "Animated, step by step") { startActivity(Intent(this, GuideActivity::class.java)) })
         val accessibility = Setup.accessibilityOn()
         val mic = Setup.micAllowed(this)
         val key = secrets.openRouterKey
@@ -94,6 +95,12 @@ class SettingsActivity : AppCompatActivity() {
         modelRows.addView(row("Remember context", Names.seconds(settings.contextSeconds)) { pickContext() })
         modelRows.addView(row("Speech language", Names.language(settings.language)) { pickLanguage() })
 
+        listOf(setupRows, modelRows).forEach { g ->
+            for (i in 0 until g.childCount) g.getChildAt(i).apply {
+                alpha = 0f; translationY = 18f
+                animate().alpha(1f).translationY(0f).setStartDelay(i * 45L).setDuration(380).start()
+            }
+        }
         helpRows.removeAllViews()
         helpRows.addView(row("App updates", "Version ${com.spacejump.app.BuildConfig.VERSION_NAME}") {
             com.spacejump.app.update.Updater.check(this, manual = true)
