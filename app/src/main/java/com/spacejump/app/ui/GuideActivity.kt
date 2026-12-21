@@ -60,7 +60,7 @@ class GuideActivity : AppCompatActivity() {
             minimumWidth = dp(48); minimumHeight = dp(48)
             setOnClickListener { finish() }
         })
-        top.addView(TextView(this).apply { text = "SETUP GUIDE"; textSize = 12f; letterSpacing = 0.14f; setTextColor(Color.parseColor("#A3A7C2")); typeface = UiFont.medium(this) },
+        top.addView(TextView(this).apply { text = "SETUP GUIDE"; textSize = 12f; letterSpacing = 0.14f; setTextColor(Color.parseColor("#A3A7C2")); typeface = UiFont.medium(this@GuideActivity) },
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         dots = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         top.addView(dots)
@@ -72,14 +72,14 @@ class GuideActivity : AppCompatActivity() {
         col.addView(top)
         art = GuideArt(this)
         col.addView(art, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(330)).apply { topMargin = dp(12) })
-        chip = TextView(this).apply { textSize = 12f; setPadding(dp(12), dp(5), dp(12), dp(5)); typeface = UiFont.medium(this) }
+        chip = TextView(this).apply { textSize = 12f; setPadding(dp(12), dp(5), dp(12), dp(5)); typeface = UiFont.medium(this@GuideActivity) }
         col.addView(chip, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
-        title = TextView(this).apply { textSize = 26f; setTextColor(Color.WHITE); typeface = UiFont.semibold(this) }
+        title = TextView(this).apply { textSize = 26f; setTextColor(Color.WHITE); typeface = UiFont.semibold(this@GuideActivity) }
         col.addView(title, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
         body = TextView(this).apply { textSize = 15f; setTextColor(Color.parseColor("#C3C6DD")); setLineSpacing(dp(3).toFloat(), 1f) }
         col.addView(body, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(8) })
         primary = TextView(this).apply {
-            gravity = Gravity.CENTER; textSize = 16f; setTextColor(Color.parseColor("#0B0C1A")); typeface = UiFont.semibold(this)
+            gravity = Gravity.CENTER; textSize = 16f; setTextColor(Color.parseColor("#0B0C1A")); typeface = UiFont.semibold(this@GuideActivity)
             setBackgroundResource(com.spacejump.app.R.drawable.bg_talk)
             setOnClickListener { act() }
         }
