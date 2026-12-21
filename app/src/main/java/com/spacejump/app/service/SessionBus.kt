@@ -12,6 +12,8 @@ object SessionBus {
     val running = MutableStateFlow(false)
     val status = MutableStateFlow(AgentStatus.idle)
     val heard = MutableStateFlow("")
+    /** How loud the user is speaking right now, 0 to 1, for the orb to react to. */
+    val level = MutableStateFlow(0f)
     val log = MutableStateFlow<List<String>>(emptyList())
     val timeline = MutableStateFlow<List<Pair<String, String>>>(emptyList())
 

@@ -42,6 +42,11 @@ class OrbView @JvmOverloads constructor(context: Context, attrs: AttributeSet? =
     private var energy = State.IDLE.energy
     private var speed = State.IDLE.speed
     private var phase = 0f
+    private var lvl = 0f
+
+    /** Live voice loudness 0 to 1; the orb swells and the ring dances with it. */
+    @Volatile var level = 0f
+    private val bars = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; style = Paint.Style.STROKE }
     private var last = 0L
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 1000
@@ -63,13 +68,14 @@ class OrbView @JvmOverloads constructor(context: Context, attrs: AttributeSet? =
         energy += (state.energy - energy) * k
         speed += (state.speed - speed) * k
         phase += dt * speed
+        lvl += (level - lvl) * (1f - Math.pow(0.0005, dt.toDouble()).toFloat())
         invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
         val cx = width / 2f; val cy = height / 2f
         val base = minOf(width, height) / 2f
-        val r = base * 0.5f * (1f + 0.035f * Math.sin(phase * 2.1).toFloat())
+        val r = base * 0.5f * (1f + 0.035f * Math.sin(phase * 2.1).toFloat() + 0.16f * lvl)
 
         // soft outer glow
         fill.shader = RadialGradient(cx, cy, base, intArrayOf(withAlpha(colorA, (70 * energy).toInt()), withAlpha(colorB, (26 * energy).toInt()), 0), floatArrayOf(0.3f, 0.65f, 1f), Shader.TileMode.CLAMP)
@@ -81,6 +87,20 @@ class OrbView @JvmOverloads constructor(context: Context, attrs: AttributeSet? =
             ring.strokeWidth = 2f + 3f * (1f - p)
             ring.color = withAlpha(if (i % 2 == 0) colorA else colorB, ((1f - p) * 120 * energy).toInt())
             canvas.drawCircle(cx, cy, r * (1.05f + 0.85f * p), ring)
+        }
+
+        // waveform ring: 56 bars that dance with the voice
+        if (energy > 0.4f) {
+            val n = 56
+            bars.strokeWidth = base * 0.022f
+            for (i in 0 until n) {
+                val a = (i.toFloat() / n) * Math.PI.toFloat() * 2f + phase * 0.25f
+                val wob = 0.5f + 0.5f * Math.sin((i * 0.9f + phase * 5f).toDouble()).toFloat() * Math.sin((i * 0.37f - phase * 2f).toDouble()).toFloat()
+                val len = r * (0.06f + 0.5f * lvl * (0.35f + wob))
+                val r0 = r * 1.22f
+                bars.color = withAlpha(if (i % 2 == 0) colorA else colorB, (60 + 170 * lvl).toInt())
+                canvas.drawLine(cx + r0 * Math.cos(a.toDouble()).toFloat(), cy + r0 * Math.sin(a.toDouble()).toFloat(), cx + (r0 + len) * Math.cos(a.toDouble()).toFloat(), cy + (r0 + len) * Math.sin(a.toDouble()).toFloat(), bars)
+            }
         }
 
         // body

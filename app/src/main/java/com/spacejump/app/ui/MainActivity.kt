@@ -2,6 +2,7 @@ package com.spacejump.app.ui
 
 import android.Manifest
 import android.content.Intent
+import android.graphics.Color
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -76,7 +77,7 @@ class MainActivity : AppCompatActivity() {
         talk.setOnClickListener { onTalk() }
         talk.setOnTouchListener { v, e ->
             when (e.action) {
-                android.view.MotionEvent.ACTION_DOWN -> v.animate().scaleX(0.92f).scaleY(0.92f).setDuration(120).start()
+                android.view.MotionEvent.ACTION_DOWN -> v.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK).let { v.animate().scaleX(0.92f).scaleY(0.92f).setDuration(120).start() }
                 android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> v.animate().scaleX(1f).scaleY(1f).setDuration(220).start()
             }
             false
@@ -91,6 +92,13 @@ class MainActivity : AppCompatActivity() {
         }
         typeInput.setOnEditorActionListener { _, _, _ -> sendTyped(); true }
         revealIn(findViewById(R.id.content))
+        findViewById<TextView>(R.id.headline).let { h ->
+            h.post {
+                h.paint.shader = android.graphics.LinearGradient(0f, 0f, h.width * 0.9f, h.textSize * 2f,
+                    intArrayOf(Color.WHITE, Color.parseColor("#B6F24A"), Color.parseColor("#4DE1D2")), floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP)
+                h.invalidate()
+            }
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -130,6 +138,23 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 launch { SessionBus.timeline.collect { renderTimeline(it) } }
+                launch { SessionBus.level.collect { orb.level = if (SessionBus.running.value) it else 0f } }
+                launch {
+                    val bubble = findViewById<TextView>(R.id.heard_bubble)
+                    SessionBus.heard.collect { text ->
+                        if (text.isBlank() || !SessionBus.running.value) {
+                            bubble.visibility = View.GONE
+                        } else {
+                            bubble.text = "\u201C" + text + "\u201D"
+                            if (bubble.visibility != View.VISIBLE) {
+                                bubble.alpha = 0f; bubble.scaleX = 0.92f; bubble.scaleY = 0.92f
+                                bubble.visibility = View.VISIBLE
+                                bubble.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(320)
+                                    .setInterpolator(android.view.animation.OvershootInterpolator(1.2f)).start()
+                            }
+                        }
+                    }
+                }
             }
         }
     }

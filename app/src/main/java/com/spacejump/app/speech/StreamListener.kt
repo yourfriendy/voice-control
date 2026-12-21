@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Base64
 import com.spacejump.app.agent.Echo
+import com.spacejump.app.service.SessionBus
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -121,6 +122,7 @@ class StreamListener(
                 var sum = 0.0
                 for (i in 0 until n) sum += frame[i].toDouble() * frame[i]
                 val rms = Math.sqrt(sum / n)
+                SessionBus.level.value = (Math.log10(1.0 + rms / 120.0) / 1.6).toFloat().coerceIn(0f, 1f)
                 val threshold = maxOf(floor * 3.0, 650.0, mine * 0.4) * (if (speaking != null) 2.0 else 1.0)
                 val isVoice = rms > threshold
                 if (segment == null) {
