@@ -1,0 +1,106 @@
+# STRUCTURE.md - every file and what it does
+
+One line per file: ``- `path` — what it does``. `python3 brain/brain.py structure` fails if a file is missing here.
+Rule: add/rename/move/delete a file => update this file in the same change. Do not read it whole: `brain.py map DIR`.
+
+### Added 2026-12-21 (replace every "describe me")
+- `.gitignore` — .gitignore (describe me)
+- `README.md` — voice-control
+- `docs/AI_START_HERE.md` — AI start here (vc)
+- `docs/PLAN_TEMPLATE.md` — PLAN: <name of the work>   (copy this file to docs/<NAME>_PLAN.md)
+
+### Added 2026-12-21 (replace every "describe me")
+- `.github/ISSUE_TEMPLATE/bug_report.yml` — bug report (describe me)
+- `.github/ISSUE_TEMPLATE/config.yml` — config (describe me)
+- `.github/ISSUE_TEMPLATE/feature_request.yml` — feature request (describe me)
+- `.github/pull_request_template.md` — What does this change?
+- `.github/workflows/build-apk.yml` — build apk (describe me)
+- `CHANGELOG.md` — Changelog
+- `CODE_OF_CONDUCT.md` — Code of Conduct
+- `CONTRIBUTING.md` — Contributing to SpaceJump
+- `LICENSE` — LICENSE (describe me)
+- `SECURITY.md` — Security Policy
+- `app/build.gradle.kts` — build.gradle (describe me)
+- `app/src/main/AndroidManifest.xml` — AndroidManifest (describe me)
+- `app/src/main/java/com/spacejump/app/agent/AgentStatus.kt` — AgentStatus (describe me)
+- `app/src/main/java/com/spacejump/app/agent/AppMatch.kt` — Other names people use for common apps, by package, because their labels differ by phone.
+- `app/src/main/java/com/spacejump/app/agent/Echo.kt` — Two replies that say nearly the same thing, so the second needn't be spoken.
+- `app/src/main/java/com/spacejump/app/agent/FastPath.kt` — Search for X in this app" names no app: the model works out what is meant.
+- `app/src/main/java/com/spacejump/app/agent/Guard.kt` — Starting a call reaches another person, like sending a message.
+- `app/src/main/java/com/spacejump/app/agent/Hearing.kt` — Words of the instant commands and of the moves people ask for most.
+- `app/src/main/java/com/spacejump/app/agent/ListenMode.kt` — How long to stay offline before trying the online recognizer again.
+- `app/src/main/java/com/spacejump/app/agent/Pilot.kt` — Pilot (describe me)
+- `app/src/main/java/com/spacejump/app/agent/QuickCommand.kt` — QuickCommand (describe me)
+- `app/src/main/java/com/spacejump/app/agent/RecentsScreen.kt` — Finds the button that closes every app on the recent apps screen. Phone brands name it differently.
+- `app/src/main/java/com/spacejump/app/agent/Replies.kt` — Keeps what SpaceJump says short and plain: no dashes, no leading "Done", one short line.
+- `app/src/main/java/com/spacejump/app/agent/StatusQuestion.kt` — What SpaceJump knows about the latest mission, for answering "did you book it?" without the model.
+- `app/src/main/java/com/spacejump/app/agent/Utterance.kt` — articles and possessives
+- `app/src/main/java/com/spacejump/app/agent/Words.kt` — Words (describe me)
+- `app/src/main/java/com/spacejump/app/data/Settings.kt` — The OpenRouter key, encrypted with a key that never leaves the phone's Android Keystore.
+- `app/src/main/java/com/spacejump/app/model/Anchor.kt` — The move to make on [now] in place of [move], which was planned on [before]; null if its target is gone.
+- `app/src/main/java/com/spacejump/app/model/Brief.kt` — Brief (describe me)
+- `app/src/main/java/com/spacejump/app/model/Move.kt` — Open an app straight on its search results, for apps that support a search link.
+- `app/src/main/java/com/spacejump/app/model/MoveCodec.kt` — MoveCodec (describe me)
+- `app/src/main/java/com/spacejump/app/model/MoveStream.kt` — MoveStream (describe me)
+- `app/src/main/java/com/spacejump/app/model/Planner.kt` — Opens the connection ahead of the first request, so that request doesn't wait for it.
+- `app/src/main/java/com/spacejump/app/model/Screen.kt` — Screen (describe me)
+- `app/src/main/java/com/spacejump/app/phone/AccessibilityPhone.kt` — AccessibilityPhone (describe me)
+- `app/src/main/java/com/spacejump/app/phone/PhoneControl.kt` — A screenshot of the screen as it is now, or null when it can't be taken.
+- `app/src/main/java/com/spacejump/app/phone/ScreenReader.kt` — ScreenReader (describe me)
+- `app/src/main/java/com/spacejump/app/phone/SplitState.kt` — One window on screen, copied out of Android's window list so the rules below can be tested.
+- `app/src/main/java/com/spacejump/app/service/SessionBus.kt` — What the screen of the app shows about the session. Written on the main thread.
+- `app/src/main/java/com/spacejump/app/service/SpaceJumpService.kt` — SpaceJumpService (describe me)
+- `app/src/main/java/com/spacejump/app/service/Speaker.kt` — What is being said now, or null once it has finished.
+- `app/src/main/java/com/spacejump/app/speech/SpeechListener.kt` — A finished sentence, and the recognizer's other guesses for it.
+- `app/src/main/java/com/spacejump/app/ui/MainActivity.kt` — MainActivity (describe me)
+- `app/src/main/java/com/spacejump/app/ui/Names.kt` — Names (describe me)
+- `app/src/main/java/com/spacejump/app/ui/SettingsActivity.kt` — SettingsActivity (describe me)
+- `app/src/main/java/com/spacejump/app/ui/Setup.kt` — Setup (describe me)
+- `app/src/main/java/com/spacejump/app/ui/StatusOverlay.kt` — StatusOverlay (describe me)
+- `app/src/main/res/drawable/bg_card.xml` — bg card (describe me)
+- `app/src/main/res/drawable/bg_check.xml` — bg check (describe me)
+- `app/src/main/res/drawable/bg_halo_inner.xml` — bg halo inner (describe me)
+- `app/src/main/res/drawable/bg_halo_outer.xml` — bg halo outer (describe me)
+- `app/src/main/res/drawable/bg_icon_button.xml` — bg icon button (describe me)
+- `app/src/main/res/drawable/bg_row.xml` — bg row (describe me)
+- `app/src/main/res/drawable/bg_status.xml` — bg status (describe me)
+- `app/src/main/res/drawable/bg_talk.xml` — bg talk (describe me)
+- `app/src/main/res/drawable/bg_talk_stop.xml` — bg talk stop (describe me)
+- `app/src/main/res/drawable/bg_todo.xml` — bg todo (describe me)
+- `app/src/main/res/drawable/bg_voice.xml` — bg voice (describe me)
+- `app/src/main/res/drawable/bg_warn_card.xml` — bg warn card (describe me)
+- `app/src/main/res/drawable/ic_back.xml` — ic back (describe me)
+- `app/src/main/res/drawable/ic_check.xml` — ic check (describe me)
+- `app/src/main/res/drawable/ic_chevron.xml` — ic chevron (describe me)
+- `app/src/main/res/drawable/ic_launcher_background.xml` — ic launcher background (describe me)
+- `app/src/main/res/drawable/ic_launcher_monochrome.xml` — ic launcher monochrome (describe me)
+- `app/src/main/res/drawable/ic_settings.xml` — ic settings (describe me)
+- `app/src/main/res/drawable/ic_stat_spacejump.xml` — ic stat spacejump (describe me)
+- `app/src/main/res/drawable/ic_voice.xml` — ic voice (describe me)
+- `app/src/main/res/layout/activity_main.xml` — activity main (describe me)
+- `app/src/main/res/layout/activity_settings.xml` — activity settings (describe me)
+- `app/src/main/res/mipmap-anydpi/ic_launcher.xml` — ic launcher (describe me)
+- `app/src/main/res/mipmap-anydpi/ic_launcher_round.xml` — ic launcher round (describe me)
+- `app/src/main/res/values/colors.xml` — colors (describe me)
+- `app/src/main/res/values/strings.xml` — strings (describe me)
+- `app/src/main/res/values/themes.xml` — themes (describe me)
+- `app/src/main/res/xml/accessibility_service_config.xml` — accessibility service config (describe me)
+- `app/src/test/java/com/spacejump/app/AlsoHeardTest.kt` — The recognizer's other guesses reach the model, and the offline recognizer takes over without internet.
+- `app/src/test/java/com/spacejump/app/AnchorTest.kt` — After the first key, the calculator shows a number at the top and every key moves down one id.
+- `app/src/test/java/com/spacejump/app/GuardTest.kt` — GuardTest (describe me)
+- `app/src/test/java/com/spacejump/app/HearingTest.kt` — HearingTest (describe me)
+- `app/src/test/java/com/spacejump/app/InterruptTest.kt` — Talking over SpaceJump, closing apps without a Clear all button, repeats and payments.
+- `app/src/test/java/com/spacejump/app/ListenTest.kt` — Interruptions, stuck taps, earlier tasks and the quick path, run through the real agent loop.
+- `app/src/test/java/com/spacejump/app/MovesTest.kt` — MovesTest (describe me)
+- `app/src/test/java/com/spacejump/app/PilotTest.kt` — Runs the real agent loop against a pretend phone and a scripted model.
+- `app/src/test/java/com/spacejump/app/SpeechTest.kt` — SpeechTest (describe me)
+- `app/src/test/java/com/spacejump/app/SplitStateTest.kt` — SplitStateTest (describe me)
+- `app/src/test/java/com/spacejump/app/TalkTest.kt` — TalkTest (describe me)
+- `app/src/test/java/com/spacejump/app/WordsTest.kt` — The pure word handling behind the build 6 fixes: app names, quick paths, questions, replies.
+- `build.gradle.kts` — build.gradle (describe me)
+- `gradle.properties` — gradle (describe me)
+- `gradle/wrapper/gradle-wrapper.jar` — gradle wrapper (describe me)
+- `gradle/wrapper/gradle-wrapper.properties` — gradle wrapper (describe me)
+- `gradlew` — Copyright © 2015-2021 the original authors.
+- `gradlew.bat` — gradlew (describe me)
+- `settings.gradle.kts` — settings.gradle (describe me)

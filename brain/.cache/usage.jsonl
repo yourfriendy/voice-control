@@ -1,0 +1,7 @@
+{"t": 1797813334, "cmd": "init", "a": "--tool claude,agents", "out": 669, "rc": 0, "ms": 27}
+{"t": 1797813334, "cmd": "index", "a": "", "out": 118, "rc": 0, "ms": 12}
+{"t": 1797813346, "cmd": "ready", "a": "", "out": 720, "rc": 1, "ms": 20}
+{"t": 1797813349, "cmd": "index", "a": "", "out": 121, "rc": 0, "ms": 56}
+{"t": 1797813349, "cmd": "hooks", "a": "", "out": 38, "rc": 0, "ms": 4}
+{"t": 1797813350, "cmd": "structure", "a": "--draft", "out": 98, "rc": 0, "ms": 16}
+{"t": 1797813359, "cmd": "secrets", "a": "--all", "out": 20, "rc": 0, "ms": 77}
