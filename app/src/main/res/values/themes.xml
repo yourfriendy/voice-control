@@ -8,6 +8,7 @@
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:fontFamily">@font/inter</item>
         <item name="android:windowAnimationStyle">@style/Anim.SpaceJump</item>
     </style>
     <style name="Anim.SpaceJump" parent="@android:style/Animation.Activity">
@@ -20,12 +21,12 @@
         <item name="android:textColor">@color/text_faint</item>
         <item name="android:textSize">12sp</item>
         <item name="android:letterSpacing">0.12</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
     </style>
     <style name="RowTitle">
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">15sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
     </style>
     <style name="RowValue">
         <item name="android:textColor">@color/text_muted</item>

@@ -30,7 +30,7 @@ class AuroraView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         addUpdateListener { t = it.animatedValue as Float; invalidate() }
     }
 
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); animator.start() }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); if (Motion.on(context)) animator.start() }
     override fun onDetachedFromWindow() { animator.cancel(); super.onDetachedFromWindow() }
 
     override fun onDraw(canvas: Canvas) {

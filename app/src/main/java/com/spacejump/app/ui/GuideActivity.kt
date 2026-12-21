@@ -55,24 +55,31 @@ class GuideActivity : AppCompatActivity() {
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(20), dp(24), dp(24)) }
         val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         top.addView(TextView(this).apply {
-            text = "‹"; textSize = 30f; setTextColor(Color.WHITE); setPadding(0, 0, dp(16), dp(4))
+            text = "‹"; textSize = 30f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            contentDescription = "Back"
+            minimumWidth = dp(48); minimumHeight = dp(48)
             setOnClickListener { finish() }
         })
-        top.addView(TextView(this).apply { text = "SETUP GUIDE"; textSize = 12f; letterSpacing = 0.14f; setTextColor(Color.parseColor("#A3A7C2")); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) },
+        top.addView(TextView(this).apply { text = "SETUP GUIDE"; textSize = 12f; letterSpacing = 0.14f; setTextColor(Color.parseColor("#A3A7C2")); typeface = UiFont.medium(this) },
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        dots = LinearLayout(this)
+        dots = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         top.addView(dots)
+        top.addView(TextView(this).apply {
+            text = "Skip"; textSize = 14f; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#C3C6DD"))
+            minimumWidth = dp(56); minimumHeight = dp(48); setPadding(dp(8), 0, 0, 0)
+            setOnClickListener { finish() }
+        })
         col.addView(top)
         art = GuideArt(this)
         col.addView(art, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(330)).apply { topMargin = dp(12) })
-        chip = TextView(this).apply { textSize = 12f; setPadding(dp(12), dp(5), dp(12), dp(5)); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
+        chip = TextView(this).apply { textSize = 12f; setPadding(dp(12), dp(5), dp(12), dp(5)); typeface = UiFont.medium(this) }
         col.addView(chip, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
-        title = TextView(this).apply { textSize = 26f; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.BOLD) }
+        title = TextView(this).apply { textSize = 26f; setTextColor(Color.WHITE); typeface = UiFont.semibold(this) }
         col.addView(title, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
-        body = TextView(this).apply { textSize = 15f; setTextColor(Color.parseColor("#B8BBD6")); setLineSpacing(dp(3).toFloat(), 1f) }
+        body = TextView(this).apply { textSize = 15f; setTextColor(Color.parseColor("#C3C6DD")); setLineSpacing(dp(3).toFloat(), 1f) }
         col.addView(body, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(8) })
         primary = TextView(this).apply {
-            gravity = Gravity.CENTER; textSize = 16f; setTextColor(Color.parseColor("#0B0C1A")); typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            gravity = Gravity.CENTER; textSize = 16f; setTextColor(Color.parseColor("#0B0C1A")); typeface = UiFont.semibold(this)
             setBackgroundResource(com.spacejump.app.R.drawable.bg_talk)
             setOnClickListener { act() }
         }
@@ -87,7 +94,7 @@ class GuideActivity : AppCompatActivity() {
     }
 
     private fun navText(label: String, onClick: () -> Unit) = TextView(this).apply {
-        text = label; textSize = 14f; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#A3A7C2")); setPadding(dp(28), dp(12), dp(28), dp(12))
+        text = label; textSize = 14f; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#A3A7C2")); setPadding(dp(28), 0, dp(28), 0); minimumHeight = dp(48)
         setOnClickListener { onClick() }
     }
 

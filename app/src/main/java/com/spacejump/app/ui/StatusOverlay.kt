@@ -60,7 +60,7 @@ class StatusOverlay(
         button = TextView(context).apply {
             gravity = Gravity.CENTER
             textSize = 13f
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            typeface = UiFont.semibold(context)
             setPadding(dp(16), dp(8), dp(16), dp(8))
             setOnClickListener { if (confirming) onCancel() else onStop() }
         }
@@ -164,6 +164,6 @@ class StatusOverlay(
         setTextColor(color(hex))
         maxLines = 2
         ellipsize = TextUtils.TruncateAt.END
-        if (bold) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        if (bold) typeface = UiFont.medium(context)
     }
 }

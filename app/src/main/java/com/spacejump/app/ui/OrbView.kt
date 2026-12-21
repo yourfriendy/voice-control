@@ -25,6 +25,14 @@ class OrbView @JvmOverloads constructor(context: Context, attrs: AttributeSet? =
     }
 
     var state: State = State.IDLE
+        set(value) {
+            field = value
+            if (!Motion.on(context)) { // no animation: show the state's look straight away
+                colorA = Color.parseColor(value.a); colorB = Color.parseColor(value.b)
+                energy = value.energy * 0.6f; speed = 0f
+                invalidate()
+            }
+        }
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -42,7 +50,7 @@ class OrbView @JvmOverloads constructor(context: Context, attrs: AttributeSet? =
         addUpdateListener { step() }
     }
 
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); last = System.nanoTime(); animator.start() }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); last = System.nanoTime(); if (Motion.on(context)) animator.start() }
     override fun onDetachedFromWindow() { animator.cancel(); super.onDetachedFromWindow() }
 
     private fun step() {

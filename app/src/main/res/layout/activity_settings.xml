@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
-    android:fitsSystemWindows="true">
+    android:background="@color/bg">
+
+    <com.spacejump.app.ui.AuroraView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -22,8 +30,8 @@
 
             <ImageButton
                 android:id="@+id/back"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_icon_button"
                 android:contentDescription="Back"
                 android:src="@drawable/ic_back" />
@@ -32,10 +40,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/inter_medium"
                 android:text="Settings"
                 android:textColor="@color/text_primary"
-                android:textSize="26sp"
+                android:letterSpacing="-0.02"
+                android:textSize="28sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -85,7 +94,7 @@
             android:lineSpacingExtra="3dp"
             android:padding="20dp"
             android:text="Screenshots go to OpenRouter only while a session runs. Passwords and PINs are never typed. Sending, paying and deleting always wait 3 seconds, so you can cancel."
-            android:textColor="#C9CBE0"
+            android:textColor="#D4D6EA"
             android:textSize="13sp" />
 
         <TextView
@@ -113,3 +122,4 @@
             android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>
+</FrameLayout>

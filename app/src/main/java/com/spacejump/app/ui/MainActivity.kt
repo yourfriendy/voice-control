@@ -82,12 +82,27 @@ class MainActivity : AppCompatActivity() {
             false
         }
         findViewById<View>(R.id.type_send).setOnClickListener { sendTyped() }
+        listOf(R.id.tip1, R.id.tip2, R.id.tip3).forEach { id ->
+            findViewById<TextView>(id).setOnClickListener { tip ->
+                typeInput.setText((tip as TextView).text)
+                typeInput.setSelection(typeInput.text.length)
+                typeInput.requestFocus()
+            }
+        }
         typeInput.setOnEditorActionListener { _, _, _ -> sendTyped(); true }
         revealIn(findViewById(R.id.content))
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { SessionBus.running.collect { refresh() } }
+                launch {
+                    SessionBus.running.collect { on ->
+                        refresh()
+                        if (on) pendingTyped?.let { text ->
+                            pendingTyped = null
+                            SpaceJumpService.instance?.typeCommand(text)
+                        }
+                    }
+                }
                 launch { SessionBus.serviceConnected.collect { refresh() } }
                 launch {
                     SessionBus.status.collect { s ->
@@ -120,6 +135,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var checkedForUpdate = false
+    private var pendingTyped: String? = null
+    private var startInBackground = true
 
     override fun onResume() {
         super.onResume()
@@ -134,12 +151,20 @@ class MainActivity : AppCompatActivity() {
         val text = typeInput.text.toString().trim()
         if (text.isEmpty()) return
         typeInput.setText("")
-        SpaceJumpService.instance?.typeCommand(text)
+        val service = SpaceJumpService.instance
+        if (SessionBus.running.value && service != null) {
+            service.typeCommand(text)
+        } else {
+            pendingTyped = text
+            startInBackground = false
+            onTalk()
+        }
     }
 
     /** Fades and lifts each section in, one after another. */
     private fun revealIn(content: View) {
         val group = content as? LinearLayout ?: return
+        if (!Motion.on(this)) return
         for (i in 0 until group.childCount) {
             val child = group.getChildAt(i)
             child.alpha = 0f
@@ -177,7 +202,8 @@ class MainActivity : AppCompatActivity() {
         if (problem != null) {
             Toast.makeText(this, problem, Toast.LENGTH_LONG).show()
         } else {
-            moveTaskToBack(true)
+            if (startInBackground) moveTaskToBack(true)
+            startInBackground = true
         }
         refresh()
     }
@@ -202,6 +228,14 @@ class MainActivity : AppCompatActivity() {
             setupCard.visibility = View.VISIBLE
             setupTitle.text = "Finish setup · ${Setup.TOTAL - missing.size} of ${Setup.TOTAL} done"
             setupDetail.text = "Next: ${missing.first()}"
+            findViewById<android.widget.ProgressBar>(R.id.setup_progress).setProgress(Setup.TOTAL - missing.size, true)
+        }
+
+        if (!running) {
+            statusLabel.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+            statusLabel.text = if (missing.isEmpty()) "Ready" else "Almost ready"
+            statusDetail.text = if (missing.isEmpty()) "Tap Talk, or type below" else "Finish setup to begin"
+            statusDetail.visibility = View.VISIBLE
         }
 
         val backup = settings.fallbackModel
@@ -257,7 +291,7 @@ class MainActivity : AppCompatActivity() {
             text = what
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
             textSize = 14f
-            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            typeface = UiFont.medium(this@MainActivity)
             layoutParams = LinearLayout.LayoutParams(dp(92), LinearLayout.LayoutParams.WRAP_CONTENT)
         })
         texts.addView(TextView(this).apply {

@@ -30,7 +30,7 @@ class GuideArt @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     private val aqua = Color.parseColor("#4DE1D2")
     private val violet = Color.parseColor("#8B7CFF")
 
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); animator.start() }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); if (Motion.on(context)) animator.start() else { t = 0.8f; invalidate() } }
     override fun onDetachedFromWindow() { animator.cancel(); super.onDetachedFromWindow() }
 
     private fun dp(v: Float) = v * resources.displayMetrics.density

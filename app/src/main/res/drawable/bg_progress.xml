@@ -1,0 +1,8 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle"><solid android:color="#26FFFFFF"/><corners android:radius="3dp"/></shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip><shape android:shape="rectangle"><gradient android:startColor="#FFD54F" android:endColor="#B6F24A"/><corners android:radius="3dp"/></shape></clip>
+    </item>
+</layer-list>
