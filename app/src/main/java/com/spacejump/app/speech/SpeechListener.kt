@@ -32,9 +32,9 @@ class SpeechListener(
     private val choose: (List<String>) -> String = { it.firstOrNull().orEmpty() },
     /** The user started talking while SpaceJump was speaking. */
     private val onBargeIn: () -> Unit = {},
-) {
+) : Ears {
     /** App names and command words the recognizer is asked to expect (Android 13 and newer). */
-    var bias: List<String> = emptyList()
+    override var bias: List<String> = emptyList()
 
     private companion object {
         const val VOICE_EVERY_MS = 700L
@@ -42,7 +42,7 @@ class SpeechListener(
     }
 
     /** What SpaceJump is saying right now, or null when it is quiet. */
-    var speaking: String? = null
+    override var speaking: String? = null
 
     /** Ignores SpaceJump's own voice. Other words while it speaks stop the voice, and are heard. */
     private fun ownVoice(text: String): Boolean {
@@ -78,7 +78,7 @@ class SpeechListener(
         }
     }
 
-    fun start() {
+    override fun start() {
         if (running) return
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
             onProblem("No speech recognizer is available on this phone")
@@ -89,7 +89,7 @@ class SpeechListener(
         listen()
     }
 
-    fun stop() {
+    override fun stop() {
         running = false
         handler.removeCallbacksAndMessages(null)
         recognizer?.cancel()
