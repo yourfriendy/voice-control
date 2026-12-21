@@ -100,8 +100,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private var checkedForUpdate = false
+
     override fun onResume() {
         super.onResume()
+        if (!checkedForUpdate) {
+            checkedForUpdate = true
+            com.spacejump.app.update.Updater.check(this)
+        }
         refresh()
     }
 

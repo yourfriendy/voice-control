@@ -61,14 +61,14 @@ jobs:
           name: SpaceJump-${{ github.run_number }}
           path: SpaceJump-${{ github.run_number }}.apk
 
-      # Every push is tested and built. A release is published only when someone runs this
-      # workflow by hand on main with "publish" ticked.
+      # Every push is tested and built. Every signed build from main is published as a
+      # new release, which is what the app's in-app updater looks for.
       - name: Publish release
-        if: env.SIGNING_KEYSTORE_PATH != '' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish
+        if: env.SIGNING_KEYSTORE_PATH != '' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: SpaceJump build ${{ github.run_number }}
-          body: "Open this page on your phone, tap the APK below to download it, then install it."
+          body: "Open this page on your phone, tap the APK below to download it, then install it. Already installed? The app offers this update by itself."
           files: SpaceJump-${{ github.run_number }}.apk
           make_latest: true

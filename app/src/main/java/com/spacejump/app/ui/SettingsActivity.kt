@@ -89,6 +89,9 @@ class SettingsActivity : AppCompatActivity() {
         modelRows.addView(row("Speech language", Names.language(settings.language)) { pickLanguage() })
 
         helpRows.removeAllViews()
+        helpRows.addView(row("App updates", "Version ${com.spacejump.app.BuildConfig.VERSION_NAME}") {
+            com.spacejump.app.update.Updater.check(this, manual = true)
+        })
         helpRows.addView(row("Session log", "For bug reports") { showLog() })
         helpRows.addView(row("Report a problem", "GitHub") {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ManiraM-1/spacejump/issues/new/choose")))
