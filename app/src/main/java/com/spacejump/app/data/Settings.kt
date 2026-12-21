@@ -72,4 +72,12 @@ class AppSettings(context: Context) {
     var language: String
         get() = prefs.getString("language", "") ?: ""
         set(value) = prefs.edit().putString("language", value.trim()).apply()
+
+    /** Words and names the user wants heard right, one per line (like Wispr Flow's personal dictionary). */
+    var dictionary: String
+        get() = prefs.getString("dictionary", "") ?: ""
+        set(value) = prefs.edit().putString("dictionary", value.trim()).apply()
+
+    fun dictionaryWords(): List<String> =
+        dictionary.split('\n', ',').map { it.trim() }.filter { it.length in 2..60 }.distinct().take(200)
 }

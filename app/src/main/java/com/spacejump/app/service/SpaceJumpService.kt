@@ -215,7 +215,7 @@ class SpaceJumpService : AccessibilityService() {
         listener.start()
         sessionScope.launch {
             knownApps = hands.installedApps()
-            listener.bias = Hearing.biasing(knownApps)
+            listener.bias = settings.dictionaryWords() + Hearing.biasing(knownApps)
         }
 
         SessionBus.timeline.value = emptyList()

@@ -84,6 +84,8 @@ class SettingsActivity : AppCompatActivity() {
         modelRows.removeAllViews()
         modelRows.addView(row("Main", Names.model(settings.primaryModel)) { pickModel(main = true) })
         modelRows.addView(row("Backup", Names.model(settings.fallbackModel)) { pickModel(main = false) })
+        val words = settings.dictionaryWords()
+        modelRows.addView(row("My words", if (words.isEmpty()) "Add names it mishears" else "${words.size} saved") { editWords() })
         modelRows.addView(row("Speech language", Names.language(settings.language)) { pickLanguage() })
 
         helpRows.removeAllViews()
@@ -142,6 +144,25 @@ class SettingsActivity : AppCompatActivity() {
     private fun padded(view: View): View = FrameLayout(this).apply {
         setPadding(dp(24), dp(8), dp(24), 0)
         addView(view)
+    }
+
+    private fun editWords() {
+        val field = input("One per line, e.g. Adithya, Zerodha, Sahaj", password = false).apply {
+            isSingleLine = false
+            minLines = 5
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            setText(settings.dictionary)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("My words")
+            .setMessage("Names, apps and tricky words. They're used to spell what you say; they're never added when you didn't say them.")
+            .setView(padded(field))
+            .setPositiveButton("Save") { _, _ ->
+                settings.dictionary = field.text.toString()
+                render()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun editKey() {
